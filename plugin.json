@@ -1,0 +1,698 @@
+{
+  "Id": "0a8c9e8d-2712-428c-8640-2ec054b14348",
+  "TriggerKeywords": ["todo", "todoist"],
+  "TriggerDebounceMs": { "todo": 300, "todoist": 300 },
+  "Name": "i18n:plugin_name",
+  "Description": "i18n:plugin_description",
+  "Author": "Tyarel8",
+  "Version": "1.0.0",
+  "MinWoxVersion": "2.5.2",
+  "Runtime": "wasm",
+  "Entry": "plugin.wasm",
+  "Icon": "relative:images/app.png",
+  "SupportedOS": ["windows", "linux", "darwin"],
+  "Permissions": {
+    "Network": ["api.todoist.com"],
+    "Capabilities": ["open_url", "clipboard_write", "plugin_tools"]
+  },
+  "Features": [
+    {
+      "Name": "ignoreAutoScore",
+      "Params": {}
+    }
+  ],
+  "Commands": [
+    {
+      "Command": "add",
+      "Aliases": ["quickadd"],
+      "Description": "i18n:command_add_description",
+      "DebounceMs": 0,
+      "QueryHint": {
+        "Elements": [
+          { "Id": "text", "Kind": "argument", "Placeholder": "i18n:task_placeholder" }
+        ]
+      }
+    },
+    {
+      "Command": "today",
+      "Description": "i18n:command_today_description",
+      "DebounceMs": 0
+    },
+    {
+      "Command": "inbox",
+      "Description": "i18n:command_inbox_description",
+      "DebounceMs": 0
+    },
+    {
+      "Command": "upcoming",
+      "Description": "i18n:command_upcoming_description",
+      "DebounceMs": 0
+    },
+    {
+      "Command": "completed",
+      "Description": "i18n:command_completed_description",
+      "DebounceMs": 0
+    },
+    {
+      "Command": "projects",
+      "Aliases": ["project"],
+      "Description": "i18n:command_projects_description"
+    },
+    {
+      "Command": "labels",
+      "Aliases": ["label"],
+      "Description": "i18n:command_labels_description"
+    },
+    {
+      "Command": "filters",
+      "Description": "i18n:command_filters_description"
+    },
+    {
+      "Command": "filter",
+      "Description": "i18n:command_filter_description",
+      "DebounceMs": 0,
+      "QueryHint": {
+        "Elements": [
+          { "Id": "query", "Kind": "argument", "Placeholder": "i18n:filter_query_placeholder" }
+        ]
+      }
+    },
+    {
+      "Command": "search",
+      "Description": "i18n:command_search_description",
+      "DebounceMs": 0
+    }
+  ],
+  "QueryRequirements": {
+    "AnyQuery": [
+      {
+        "SettingKey": "accessToken",
+        "Validators": [{ "Type": "not_empty" }],
+        "Message": "i18n:setup_token_required_title"
+      }
+    ]
+  },
+  "SettingDefinitions": [
+    {
+      "Type": "password",
+      "Value": {
+        "Key": "accessToken",
+        "Label": "i18n:setting_token_label",
+        "Tooltip": "i18n:setting_token_tooltip",
+        "DefaultValue": "",
+        "MaxLines": 1
+      }
+    },
+    {
+      "Type": "newline"
+    },
+    {
+      "Type": "select",
+      "Value": {
+        "Key": "defaultView",
+        "Label": "i18n:setting_default_view_label",
+        "Tooltip": "i18n:setting_default_view_tooltip",
+        "DefaultValue": "today",
+        "IsMulti": false,
+        "Options": [
+          { "Label": "i18n:view_today", "Value": "today" },
+          { "Label": "i18n:view_inbox", "Value": "inbox" },
+          { "Label": "i18n:view_upcoming", "Value": "upcoming" },
+          { "Label": "i18n:view_completed", "Value": "completed" },
+          { "Label": "i18n:view_all", "Value": "all" }
+        ],
+        "Validators": []
+      }
+    },
+    {
+      "Type": "textbox",
+      "Value": {
+        "Key": "numberOfResults",
+        "Label": "i18n:setting_number_of_results_label",
+        "Tooltip": "i18n:setting_number_of_results_tooltip",
+        "DefaultValue": "50",
+        "MaxLines": 1,
+        "Validators": [
+          {
+            "Type": "is_number",
+            "Value": { "IsInteger": true, "IsFloat": false }
+          }
+        ]
+      }
+    },
+    {
+      "Type": "textbox",
+      "Value": {
+        "Key": "maxTasks",
+        "Label": "i18n:setting_max_tasks_label",
+        "Tooltip": "i18n:setting_max_tasks_tooltip",
+        "DefaultValue": "1000",
+        "MaxLines": 1,
+        "Validators": [
+          {
+            "Type": "is_number",
+            "Value": { "IsInteger": true, "IsFloat": false }
+          }
+        ]
+      }
+    },
+    {
+      "Type": "select",
+      "Value": {
+        "Key": "defaultAction",
+        "Label": "i18n:setting_default_action_label",
+        "Tooltip": "i18n:setting_default_action_tooltip",
+        "DefaultValue": "complete",
+        "IsMulti": false,
+        "Options": [
+          { "Label": "i18n:action_complete", "Value": "complete" },
+          { "Label": "i18n:action_open", "Value": "open" },
+          { "Label": "i18n:action_copy_url", "Value": "copy_url" },
+          { "Label": "i18n:action_copy_title", "Value": "copy_title" }
+        ],
+        "Validators": []
+      }
+    },
+    {
+      "Type": "checkbox",
+      "Value": {
+        "Key": "useLastView",
+        "Label": "i18n:setting_use_last_view_label",
+        "Tooltip": "i18n:setting_use_last_view_tooltip",
+        "DefaultValue": "true"
+      }
+    },
+    {
+      "Type": "textbox",
+      "Value": {
+        "Key": "focusLabel",
+        "Label": "i18n:setting_focus_label_label",
+        "Tooltip": "i18n:setting_focus_label_tooltip",
+        "DefaultValue": "",
+        "MaxLines": 1
+      }
+    },
+    {
+      "Type": "checkbox",
+      "Value": {
+        "Key": "autoCreateLabels",
+        "Label": "i18n:setting_auto_create_labels_label",
+        "Tooltip": "i18n:setting_auto_create_labels_tooltip",
+        "DefaultValue": "false"
+      }
+    },
+    {
+      "Type": "newline"
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyComplete",
+        "Label": "i18n:setting_hotkey_complete_label",
+        "Tooltip": "i18n:setting_hotkey_complete_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyOpen",
+        "Label": "i18n:setting_hotkey_open_label",
+        "Tooltip": "i18n:setting_hotkey_open_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyCopyUrl",
+        "Label": "i18n:setting_hotkey_copy_url_label",
+        "Tooltip": "i18n:setting_hotkey_copy_url_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyEdit",
+        "Label": "i18n:setting_hotkey_edit_label",
+        "Tooltip": "i18n:setting_hotkey_edit_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyFocus",
+        "Label": "i18n:setting_hotkey_focus_label",
+        "Tooltip": "i18n:setting_hotkey_focus_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    },
+    {
+      "Type": "hotkey",
+      "Value": {
+        "Key": "hotkeyDelete",
+        "Label": "i18n:setting_hotkey_delete_label",
+        "Tooltip": "i18n:setting_hotkey_delete_tooltip",
+        "DefaultValue": "",
+        "Scope": "local"
+      }
+    }
+  ],
+  "PluginTools": [
+    {
+      "Name": "search_tasks",
+      "Description": "i18n:tool_search_tasks_description",
+      "Handler": "search_tasks",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Free-text filter matched against content, description, labels, and project" },
+          "filter": { "type": "string", "description": "Todoist filter query, e.g. 'today & @work' or 'p1'; takes precedence over query/project_id/label" },
+          "project_id": { "type": "string", "description": "Only tasks in this project" },
+          "label": { "type": "string", "description": "Only tasks with this label name" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+        },
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "tasks": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "content": { "type": "string" }, "description": { "type": "string" }, "project_id": { "type": "string" }, "project_name": { "type": "string" }, "section_id": { "type": "string" }, "parent_id": { "type": "string" }, "priority": { "type": "integer", "description": "User-facing 1 (highest) to 4 (lowest)" }, "labels": { "type": "array", "items": { "type": "string" } }, "due_date": { "type": "string" }, "due_string": { "type": "string" }, "is_recurring": { "type": "boolean" }, "deadline_date": { "type": "string" }, "url": { "type": "string" } }, "required": ["id", "title"] } }
+        },
+        "required": ["total", "tasks"]
+      },
+      "Annotations": { "ReadOnly": true, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "get_task_details",
+      "Description": "i18n:tool_get_task_details_description",
+      "Handler": "get_task_details",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": { "type": "string", "minLength": 1 }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "content": { "type": "string" }, "description": { "type": "string" }, "project_name": { "type": "string" }, "priority": { "type": "integer" }, "labels": { "type": "array", "items": { "type": "string" } }, "due_date": { "type": "string" }, "due_string": { "type": "string" }, "comments": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "content": { "type": "string" }, "posted_at": { "type": "string" } } } } },
+        "required": ["id", "title"]
+      },
+      "Annotations": { "ReadOnly": true, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "create_task",
+      "Description": "i18n:tool_create_task_description",
+      "Handler": "create_task",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "content": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "project_id": { "type": "string", "description": "Ignored when project_name resolution is preferred; wins when both are set" },
+          "project_name": { "type": "string", "description": "Project name matched case-insensitively; ignored when project_id is set" },
+          "due_string": { "type": "string", "description": "Natural-language due date, e.g. 'tomorrow at 5pm' or 'every monday'" },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 4, "description": "User-facing priority: 1 is highest, 4 is lowest" },
+          "labels": { "type": "string", "description": "Comma-separated label names" }
+        },
+        "required": ["content"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "project_id": { "type": "string" }, "url": { "type": "string" } },
+        "required": ["id", "title"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": false, "Idempotent": false, "RequiresUI": false }
+    },
+    {
+      "Name": "update_task",
+      "Description": "i18n:tool_update_task_description",
+      "Handler": "update_task",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": { "type": "string", "minLength": 1 },
+          "content": { "type": "string" },
+          "description": { "type": "string" },
+          "project_id": { "type": "string" },
+          "project_name": { "type": "string" },
+          "due_string": { "type": "string", "description": "Natural-language due date; ignored when clear_due is true" },
+          "clear_due": { "type": "boolean", "default": false, "description": "Remove the due date" },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 4, "description": "User-facing priority: 1 is highest" },
+          "labels": { "type": "string", "description": "Comma-separated label names; replaces the whole label list" }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "project_id": { "type": "string" }, "url": { "type": "string" } },
+        "required": ["id", "title"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "complete_task",
+      "Description": "i18n:tool_complete_task_description",
+      "Handler": "complete_task",
+      "InputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string", "minLength": 1 } },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string" }, "completed": { "type": "boolean" } },
+        "required": ["task_id", "completed"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "uncomplete_task",
+      "Description": "i18n:tool_uncomplete_task_description",
+      "Handler": "uncomplete_task",
+      "InputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string", "minLength": 1 } },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string" }, "completed": { "type": "boolean" } },
+        "required": ["task_id", "completed"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "delete_task",
+      "Description": "i18n:tool_delete_task_description",
+      "Handler": "delete_task",
+      "InputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string", "minLength": 1 } },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "task_id": { "type": "string" }, "deleted": { "type": "boolean" } },
+        "required": ["task_id", "deleted"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": true, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "get_completed_tasks",
+      "Description": "i18n:tool_get_completed_tasks_description",
+      "Handler": "get_completed_tasks",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+        },
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "completed_tasks": { "type": "array", "items": { "type": "object", "properties": { "task_id": { "type": "string" }, "content": { "type": "string" }, "completed_at": { "type": "string" } }, "required": ["task_id", "content"] } }
+        },
+        "required": ["total", "completed_tasks"]
+      },
+      "Annotations": { "ReadOnly": true, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "list_projects",
+      "Description": "i18n:tool_list_projects_description",
+      "Handler": "list_projects",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Optional case-insensitive filter matched against project names and paths" }
+        },
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "projects": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "path": { "type": "string" }, "color": { "type": "string" }, "parent_id": { "type": "string" }, "is_favorite": { "type": "boolean" }, "inbox_project": { "type": "boolean" }, "url": { "type": "string" } }, "required": ["id", "name"] } }
+        },
+        "required": ["total", "projects"]
+      },
+      "Annotations": { "ReadOnly": true, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    },
+    {
+      "Name": "create_project",
+      "Description": "i18n:tool_create_project_description",
+      "Handler": "create_project",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "color": { "type": "string", "description": "Todoist color name, e.g. berry_red" },
+          "project_id": { "type": "string", "description": "Parent project id; takes precedence over project_name" },
+          "project_name": { "type": "string", "description": "Parent project name matched case-insensitively" },
+          "is_favorite": { "type": "boolean", "default": false }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "color": { "type": "string" }, "parent_id": { "type": "string" }, "is_favorite": { "type": "boolean" }, "url": { "type": "string" } },
+        "required": ["id", "name"]
+      },
+      "Annotations": { "ReadOnly": false, "Destructive": false, "Idempotent": false, "RequiresUI": false }
+    },
+    {
+      "Name": "list_labels",
+      "Description": "i18n:tool_list_labels_description",
+      "Handler": "list_labels",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Optional case-insensitive filter matched against label names" }
+        },
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "labels": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "color": { "type": "string" }, "is_favorite": { "type": "boolean" }, "url": { "type": "string" } }, "required": ["id", "name"] } }
+        },
+        "required": ["total", "labels"]
+      },
+      "Annotations": { "ReadOnly": true, "Destructive": false, "Idempotent": true, "RequiresUI": false }
+    }
+  ],
+  "I18n": {
+    "en_US": {
+      "plugin_name": "Todoist",
+      "plugin_description": "Search, add and manage your Todoist tasks",
+      "command_add_description": "Quick-add a task due today unless you give a date (Todoist natural language: #project, @label, p1)",
+      "command_today_description": "Tasks due today or overdue",
+      "command_inbox_description": "Tasks in your Inbox project",
+      "command_upcoming_description": "Upcoming scheduled tasks",
+      "command_completed_description": "Recently completed tasks",
+      "command_projects_description": "Browse your projects and create new ones",
+      "command_labels_description": "Browse your labels",
+      "command_filters_description": "Browse your saved filters",
+      "command_filter_description": "Run a Todoist filter query, e.g. today & @work",
+      "command_search_description": "Search tasks, projects and labels",
+      "task_placeholder": "Buy milk tomorrow p1 #Work @errands",
+      "filter_query_placeholder": "today & @work",
+      "setting_token_label": "API Token",
+      "setting_token_tooltip": "Your Todoist API token. In Todoist go to Settings > Integrations > Developer and copy the API token.",
+      "setting_default_view_label": "Default View",
+      "setting_default_view_tooltip": "Which view opens for a plain `todoist` query before the View refinement is used.",
+      "setting_number_of_results_label": "Number of Results",
+      "setting_number_of_results_tooltip": "How many tasks to show per query (1-200)",
+      "setting_max_tasks_label": "Max Tasks to Fetch",
+      "setting_max_tasks_tooltip": "Upper bound on active tasks fetched per query for local views and filtering (200-5000). Raise it only if views look incomplete.",
+      "setting_default_action_label": "Default Action",
+      "setting_default_action_tooltip": "Which action runs when you press Enter on a task: complete it, open it in Todoist, or copy its URL/title. All actions remain available in the action panel.",
+      "setting_use_last_view_label": "Use last used view",
+      "setting_use_last_view_tooltip": "Remember the view chosen with the View refinement and use it next time.",
+      "setting_focus_label_label": "Focus Label",
+      "setting_focus_label_tooltip": "Label name applied by the Focus Task action, like the Raycast extension's Focus Label preference. Leave empty to hide the Focus action.",
+      "setting_auto_create_labels_label": "Create labels automatically",
+      "setting_auto_create_labels_tooltip": "When enabled, Quick Add creates any @labels mentioned in the text instead of failing on unknown labels.",
+      "setting_hotkey_complete_label": "Complete Task Hotkey",
+      "setting_hotkey_complete_tooltip": "Hotkey for Complete Task while the action panel is open. Leave empty for no hotkey; Enter follows the Default Action setting.",
+      "setting_hotkey_open_label": "Open in Todoist Hotkey",
+      "setting_hotkey_open_tooltip": "Hotkey for Open in Todoist while the action panel is open — useful when Default Action is set to something else. Leave empty for no hotkey; Enter follows the Default Action setting.",
+      "setting_hotkey_copy_url_label": "Copy URL Hotkey",
+      "setting_hotkey_copy_url_tooltip": "Hotkey for the Copy URL action while the action panel is open. Leave empty for the built-in Ctrl+Shift+C (Cmd+Shift+C on macOS).",
+      "setting_hotkey_edit_label": "Edit Task Hotkey",
+      "setting_hotkey_edit_tooltip": "Hotkey for Edit Task while the action panel is open. Leave empty for the built-in Ctrl+E (Cmd+E on macOS).",
+      "setting_hotkey_focus_label": "Focus Task Hotkey",
+      "setting_hotkey_focus_tooltip": "Hotkey for Focus/Unfocus Task while the action panel is open. Leave empty for the built-in Ctrl+F (Cmd+F on macOS). Only shown when a Focus Label is set.",
+      "setting_hotkey_delete_label": "Delete Task Hotkey",
+      "setting_hotkey_delete_tooltip": "Hotkey for Delete Task while the action panel is open. Leave empty for the built-in Ctrl+X (Cmd+X on macOS).",
+      "setup_token_required_title": "Todoist API token required",
+      "setup_token_required_subtitle": "Open the plugin settings and paste your Todoist API token.",
+      "setup_open_token_page": "Open Todoist integrations page",
+      "view_inbox": "Inbox",
+      "view_today": "Today",
+      "view_upcoming": "Upcoming",
+      "view_completed": "Completed",
+      "view_all": "All Tasks",
+      "refinement_view_label": "View",
+      "group_tasks": "Tasks",
+      "group_projects": "Projects",
+      "group_labels": "Labels",
+      "group_filters": "Filters",
+      "group_overdue": "Overdue",
+      "group_today": "Today",
+      "action_complete": "Complete Task",
+      "action_open": "Open in Todoist",
+      "action_copy_url": "Copy URL",
+      "action_copy_title": "Copy Title",
+      "action_edit": "Edit Task…",
+      "action_reschedule": "Schedule Task…",
+      "action_reschedule_today": "Reschedule: Today",
+      "action_reschedule_tomorrow": "Reschedule: Tomorrow",
+      "action_reschedule_next_week": "Reschedule: Next Week",
+      "action_reschedule_no_date": "Reschedule: No Date",
+      "action_focus": "Focus Task",
+      "action_unfocus": "Unfocus Task",
+      "action_add_subtask": "Add Sub-Task…",
+      "action_add_comment": "Add Comment…",
+      "action_duplicate": "Duplicate Task",
+      "action_move": "Move Task…",
+      "action_delete": "Delete Task",
+      "action_show_tasks": "Show Tasks",
+      "action_edit_project": "Edit Project…",
+      "action_create_project": "Create Project…",
+      "action_archive_project": "Archive Project",
+      "action_delete_project": "Delete Project",
+      "action_delete_label": "Delete Label",
+      "action_delete_filter": "Delete Filter",
+      "action_copy_query": "Copy Filter Query",
+      "action_copy_error": "Copy Error",
+      "action_favorite": "Add to Favorites",
+      "action_unfavorite": "Remove from Favorites",
+      "action_quick_add": "Quick Add Task",
+      "action_create_with_details": "Create with Details…",
+      "form_content_label": "Content",
+      "form_description_label": "Description",
+      "form_project_label": "Project",
+      "form_section_label": "Section",
+      "form_due_label": "Due",
+      "form_priority_label": "Priority",
+      "form_labels_label": "Labels",
+      "form_comment_label": "Comment",
+      "form_name_label": "Name",
+      "form_color_label": "Color",
+      "form_parent_label": "Parent project",
+      "form_project_hint": "Project id or name",
+      "form_section_hint": "Section id or name, optional",
+      "form_due_hint": "e.g. tomorrow, every monday; empty = no date",
+      "form_priority_hint": "1 highest, 4 lowest",
+      "form_labels_hint": "Comma-separated",
+      "form_color_hint": "e.g. berry_red",
+      "form_parent_hint": "Project id or name, empty = root",
+      "notify_completed": "Task completed",
+      "notify_complete_failed": "Failed to complete task",
+      "notify_created": "Task created",
+      "notify_create_failed": "Failed to create task",
+      "notify_updated": "Task updated",
+      "notify_update_failed": "Failed to update task",
+      "notify_deleted": "Task deleted",
+      "notify_delete_failed": "Failed to delete task",
+      "notify_moved": "Task moved",
+      "notify_move_failed": "Failed to move task",
+      "notify_duplicated": "Task duplicated",
+      "notify_duplicate_failed": "Failed to duplicate task",
+      "notify_commented": "Comment added",
+      "notify_comment_failed": "Failed to add comment",
+      "notify_focused": "Task focused",
+      "notify_unfocused": "Task unfocused",
+      "notify_focus_failed": "Failed to update focus",
+      "notify_copied_url": "Copied URL",
+      "notify_favorite_added": "Added to favorites",
+      "notify_favorite_removed": "Removed from favorites",
+      "notify_favorite_failed": "Failed to update favorite",
+      "notify_archived": "Project archived",
+      "notify_archive_failed": "Failed to archive project",
+      "notify_project_deleted": "Project deleted",
+      "notify_project_delete_failed": "Failed to delete project",
+      "notify_project_created": "Project created",
+      "notify_project_updated": "Project updated",
+      "notify_project_failed": "Failed to update project",
+      "notify_project_create_failed": "Failed to create project",
+      "notify_label_deleted": "Label deleted",
+      "notify_label_delete_failed": "Failed to delete label",
+      "notify_filter_deleted": "Filter deleted",
+      "notify_filter_delete_failed": "Failed to delete filter",
+      "preview_due": "Due",
+      "preview_deadline": "Deadline",
+      "preview_priority": "Priority",
+      "preview_project": "Project",
+      "preview_section": "Section",
+      "preview_labels": "Labels",
+      "preview_recurring": "Recurring",
+      "preview_added": "Added",
+      "preview_completed_at": "Completed",
+      "preview_no_description": "No description.",
+      "empty_completed_fallback": "(completed task)",
+      "error_request_failed_title": "Todoist request failed",
+      "empty_no_tasks_title": "No tasks found",
+      "empty_no_tasks_with_search": "No tasks matched \"%s\"",
+      "empty_no_tasks_default": "No tasks found",
+      "empty_inbox_default": "Your inbox is empty",
+      "empty_today_default": "Nothing due today. Enjoy the calm.",
+      "empty_upcoming_default": "No upcoming tasks",
+      "empty_project_default": "This project has no tasks",
+      "empty_label_default": "No tasks with this label",
+      "empty_completed_title": "No completed tasks found",
+      "empty_completed_default": "Tasks you complete will show up here.",
+      "empty_add_title": "Type a task to add",
+      "empty_add_subtitle": "todoist add Buy milk tomorrow p1 #Work @errands",
+      "empty_labels_title": "No labels found",
+      "empty_labels_default": "Labels you create in Todoist will show up here.",
+      "empty_filters_title": "No filters found",
+      "empty_filters_default": "Saved Todoist filters will show up here. Use `todoist filter <query>` for ad-hoc filters.",
+      "empty_filter_hint_title": "Type a Todoist filter query",
+      "empty_filter_hint_subtitle": "todoist filter today & @work — also: p1, #Work, overdue, next 7 days",
+      "empty_filter_not_found_title": "Filter not found",
+      "empty_filter_not_found_subtitle": "This saved filter no longer exists.",
+      "add_title": "Quick add: %s",
+      "add_subtitle": "Due today unless you give a date; Todoist parses #project, @label, p1 and // description",
+      "create_project_title": "Create Project: %s",
+      "create_project_fallback_title": "Create Project",
+      "create_project_subtitle": "Add a new Todoist project",
+      "project_count_subtitle": "%s tasks",
+      "tail_favorite": "★ Favorite",
+      "tail_overdue": "Overdue",
+      "tail_subtasks": "%s sub-tasks",
+      "tail_comments": "%s comments",
+      "tool_search_tasks_description": "Search Todoist tasks by text, filter query, project, or label.",
+      "tool_get_task_details_description": "Get one task with its comments.",
+      "tool_create_task_description": "Create a new Todoist task, optionally in a project with a due date, priority, and labels.",
+      "tool_update_task_description": "Update a task's content, description, project, due date, priority, or labels.",
+      "tool_complete_task_description": "Complete a Todoist task (recurring tasks reschedule to their next occurrence).",
+      "tool_uncomplete_task_description": "Reopen a completed Todoist task.",
+      "tool_delete_task_description": "Delete a Todoist task and its sub-tasks.",
+      "tool_get_completed_tasks_description": "List recently completed Todoist tasks from the activity log.",
+      "tool_list_projects_description": "List Todoist projects with hierarchy paths, colors, and favorite/inbox flags.",
+      "tool_create_project_description": "Create a new Todoist project, optionally nested under a parent project.",
+      "tool_list_labels_description": "List Todoist labels with colors and favorite flags."
+    }
+  }
+}

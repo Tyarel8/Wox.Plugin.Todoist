@@ -1,0 +1,6 @@
+target/
+dist/
+plugin.wasm
+*.wox
+*.zip
+.DS_Store
