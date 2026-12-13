@@ -4,6 +4,8 @@ Todoist tasks from [Wox](https://github.com/Wox-launcher/Wox), modeled on the [R
 
 Not affiliated with Doist.
 
+![Todoist tasks in Wox](screenshot.png)
+
 ## Usage
 
 Triggers: `todo` and `todoist`.
